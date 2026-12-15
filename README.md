@@ -35,7 +35,33 @@ Dùng hệ sandbox hoặc development có SAP HANA, RAP custom entity và SAP Ga
 4. Trong `SICF`, kiểm tra node của đúng app dưới `/sap/bc/ui5_ui5/sap/` và activate node đó nếu cần.
 5. Mở `https://<sap-host>:<https-port>/sap/bc/ui5_ui5/sap/zds4_basis_mon/index-ds4.html?sap-client=<client>`. Đăng nhập và kiểm tra Executive Overview cùng ba tab chi tiết. Để thêm tile, đăng ký intent `#DS4Basis-monitor` trong catalog Launchpad và gán catalog qua role Basis phù hợp.
 
-## 4. Giữ HTTPS qua restart
+## 4. Role và phân quyền
+
+Tên role dưới đây là **đề xuất thiết kế PFCG**. Repo chưa tạo hoặc gán role tự động.
+
+| Đối tượng | Phạm vi nên cấp | Trạng thái trong bản hiện tại |
+| --- | --- | --- |
+| CTO/CIO | Chỉ đọc KPI tổng hợp, không thấy tên job, chương trình, bảng hoặc đường dẫn volume | Chưa có endpoint và role tách riêng. Không dùng role Basis để cấp quyền xem trực tiếp cho lãnh đạo. |
+| Basis monitoring | Catalog/intent của app, quyền gọi đúng OData service group và quyền đọc kỹ thuật theo nhiệm vụ | Các bộ đọc HANA kiểm tra `S_TCODE=ST04`. ABAP hit list kiểm tra `S_TCODE=ST03N` và lọc theo client hiện tại. Backend job hiện yêu cầu `S_BTCH_ADM` với `BTCADMIN=Y`, nên chỉ dùng cho người đã có trách nhiệm quản trị batch phù hợp. |
+| Quản trị triển khai | Tạo/activate object, đăng ký service group, upload SAPUI5, quản lý ICF và instance profile | Dùng tài khoản triển khai riêng, với các quyền được cấp theo nhiệm vụ quản trị. |
+
+1. Tạo business catalog cho app trong Launchpad và role PFCG theo đối tượng sử dụng.
+2. Gán quyền gọi riêng service group. Quyền thấy tile chỉ điều khiển điều hướng, nên kiểm tra quyền API bằng cách gọi trực tiếp từng entity.
+3. Chạy kiểm thử với một user Basis hợp lệ, một user thiếu quyền và một user ở client khác. Với backend hiện tại, thiếu quyền batch trả danh sách rỗng. Xác nhận không có dữ liệu khi gọi trái quyền và không xem danh sách rỗng như bằng chứng rằng hệ không có job.
+4. Trước khi cấp cho CTO/CIO, tạo endpoint tổng hợp riêng, rồi xác minh tài khoản chỉ có role điều hành không đọc được các entity chi tiết. Nếu cần cho Basis chỉ đọc job, thiết kế lại kiểm tra quyền batch trước khi triển khai rộng.
+
+## 5. Risk analysis
+
+| Rủi ro | Mức | Kiểm soát và cách xác minh |
+| --- | --- | --- |
+| Lộ dữ liệu vận hành qua API chi tiết | Cao | Giới hạn service group cho nhóm Basis. Xác minh quyền trên URL OData trực tiếp, kể cả khi user không thấy tile. |
+| Cấp quyền batch quá rộng | Cao | `S_BTCH_ADM` có phạm vi vượt nhu cầu xem dashboard. Giữ quyền này cho quản trị batch, dùng endpoint và kiểm tra phạm vi đọc riêng trước khi mở rộng đối tượng. |
+| HTTPS mất sau restart hoặc chứng chỉ không được tin cậy | Cao | Lưu listener trong instance profile, dùng chứng chỉ được tin cậy, giới hạn truy cập qua mạng quản trị và kiểm tra lại ADT/OData sau restart. |
+| Dashboard gây tải thêm cho HANA hoặc Gateway | Trung bình | Kiểm thử với lượng dữ liệu thực tế, hạn chế refresh đồng thời và theo dõi thời gian trả lời từng entity trước khi triển khai rộng. |
+| KPI cũ hoặc thiếu gây quyết định sai | Trung bình | Hiển thị kỳ đo và phân biệt không có mẫu với giá trị 0. Kiểm tra collector và đối chiếu một số chỉ số với DBA Cockpit hoặc ST03N trước khi trình bày. |
+| Đưa cấu hình riêng vào repo public | Cao | Chỉ đưa mã và cấu hình mẫu lên GitHub. Kiểm tra staged diff để loại credential, endpoint nội bộ, log và export từ hệ thật. |
+
+## 6. Giữ HTTPS qua restart
 
 Quản trị viên Basis lưu HTTPS listener vào đúng **ABAP instance profile** trong `RZ10` qua tham số `icm/server_port_<n>`. Chọn cổng đã được phê duyệt và cấu hình TLS trong `STRUST`. Listener tạo tạm trong `SMICM` không được lưu vào profile. Sau lần restart theo lịch, kiểm tra cổng trong `SMICM → Goto → Services`, rồi kiểm tra lại URL app và OData.
 
