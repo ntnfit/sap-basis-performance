@@ -15,6 +15,7 @@
 				<IconTabFilter id="infrastructureTab" key="infrastructure" text="Infrastructure" />
 				<IconTabFilter id="workloadTab" key="workload" text="ABAP workload" />
 				<IconTabFilter id="dataTab" key="data" text="Data growth" />
+				<IconTabFilter id="riskTab" key="risk" text="Risk &amp; Access" />
 			</items>
 		</IconTabHeader>
 		<VBox visible="{= ${dashboard>/section} === 'overview' }" busy="{dashboard>/busy}">
@@ -257,6 +258,36 @@
 				</ColumnListItem>
 			</items>
 		</Table>
+		</VBox>
+		<VBox class="dsDetail" visible="{= ${dashboard>/section} === 'risk' }">
+			<VBox class="dsPanel">
+				<HBox justifyContent="SpaceBetween" alignItems="Center">
+					<Title text="Risk analysis" level="H2" />
+					<Button text="Refresh" icon="sap-icon://refresh" press=".onRefreshOverview"
+						visible="{= !${appState>/preview} }" enabled="{= !${dashboard>/busy} }" />
+				</HBox>
+				<ObjectStatus title="HANA disk utilization · 24h" text="{= ${dashboard>/diskRisk} || 'Unverified' }"
+					state="{= ${dashboard>/diskRiskState} || 'None' }" />
+				<Text text="{= 'Peak: ' + (${dashboard>/disk} || '—') + ' · Watch ≥ 80% · Critical ≥ 90%' }" class="dsMuted" />
+				<ObjectStatus title="Executive metrics" text="{= !${dashboard>/metricsChecked} ? 'Unverified' : (${dashboard>/partial} ? 'Some sources failed' : 'Sources responded') }"
+					state="{= ${dashboard>/partial} ? 'Warning' : 'None' }" />
+				<Title text="Controls to verify before rollout" level="H3" />
+				<List>
+					<StandardListItem title="Operational data exposure" description="Verify OData access directly with authorized and unauthorized users." info="High" infoState="Error" />
+					<StandardListItem title="Broad batch privileges" description="Restrict batch administrator access to users who already maintain jobs." info="High" infoState="Error" />
+					<StandardListItem title="HTTPS after restart" description="Verify the listener and certificate trust after a planned restart." info="High" infoState="Error" />
+					<StandardListItem title="Collector freshness and query load" description="Check snapshot dates and benchmark refreshes before broad rollout." info="Medium" infoState="Warning" />
+				</List>
+			</VBox>
+			<VBox class="dsPanel">
+				<Title text="Roles &amp; access" level="H2" />
+				<List>
+					<StandardListItem title="CTO / CIO" description="Aggregated KPIs only. A separate endpoint and PFCG role are required." info="Proposed" infoState="Warning" />
+					<StandardListItem title="Basis monitoring" description="Backend checks ST04 for HANA, ST03N for ABAP and batch-admin authorization for jobs." info="Backend checks" />
+					<StandardListItem title="Deployment administrator" description="Manages repository upload, Gateway registration, ICF and instance profile." info="Separate duty" />
+				</List>
+				<Text text="The app does not assign roles. Gateway and backend permissions control data access." class="dsMuted" />
+			</VBox>
 		</VBox>
 		</VBox>
 	</Page>
