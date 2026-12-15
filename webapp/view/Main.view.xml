@@ -1,0 +1,263 @@
+<mvc:View controllerName="ds4.basis.monitor.controller.Main"
+	xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" displayBlock="true">
+	<Page id="page" showHeader="false" class="dsPage">
+		<VBox class="dsShell">
+		<VBox class="dsHero">
+			<Text text="SAP S/4HANA · DS4 SANDBOX" class="dsSystem" />
+			<Title text="DS4 Basis Performance" level="H1" class="dsHeroTitle" />
+			<Text text="HANA capacity, system load and ABAP workload" class="dsHeroText" />
+		</VBox>
+		<MessageStrip visible="{appState>/preview}" type="Information" showIcon="true"
+			text="Local preview · No live DS4 data" />
+		<IconTabHeader selectedKey="{dashboard>/section}" select=".onSectionChange" mode="Inline" class="dsTabs">
+			<items>
+				<IconTabFilter key="overview" text="Executive overview" />
+				<IconTabFilter id="infrastructureTab" key="infrastructure" text="Infrastructure" />
+				<IconTabFilter id="workloadTab" key="workload" text="ABAP workload" />
+				<IconTabFilter id="dataTab" key="data" text="Data growth" />
+			</items>
+		</IconTabHeader>
+		<VBox visible="{= ${dashboard>/section} === 'overview' }" busy="{dashboard>/busy}">
+			<HBox justifyContent="SpaceBetween" alignItems="Center" class="dsSection">
+				<Title text="Performance at a glance" level="H2" />
+				<Button text="Refresh" icon="sap-icon://refresh" press=".onRefreshOverview" visible="{= !${appState>/preview} }" />
+			</HBox>
+			<MessageStrip visible="{dashboard>/partial}" type="Warning" showIcon="true"
+				text="Some metrics are unavailable. Open the relevant tab or try Refresh." />
+			<VBox class="dsKpis">
+				<VBox class="dsKpi">
+					<Label text="CPU peak" />
+					<Text text="{= ${dashboard>/cpu} || '—' }" class="dsKpiValue" />
+					<Text text="HANA hosts · last 24 hours" class="dsMuted" />
+				</VBox>
+				<VBox class="dsKpi">
+					<Label text="Disk used at peak" />
+					<Text text="{= ${dashboard>/disk} || '—' }" class="dsKpiValue" />
+					<Text text="Highest sampled utilization · 24h" class="dsMuted" />
+				</VBox>
+				<VBox class="dsKpi">
+					<Label text="Longest batch job" />
+					<Text text="{= ${dashboard>/job} || '—' }" class="dsKpiValue" />
+					<Text text="Completed jobs in SAP history" class="dsMuted" />
+				</VBox>
+				<VBox class="dsKpi">
+					<Label text="Largest table increase" />
+					<Text text="{= ${dashboard>/growth} || '—' }" class="dsKpiValue" />
+					<Text text="7-day and 30-day snapshots" class="dsMuted" />
+				</VBox>
+			</VBox>
+			<VBox class="dsCharts">
+			<VBox class="dsPanel">
+				<Title text="Longest background jobs" level="H3" />
+				<Text visible="{= !${dashboard>/jobs/length} }" text="No measurements available" class="dsMuted" />
+				<VBox items="{dashboard>/jobs}">
+					<VBox class="dsBar">
+						<HBox justifyContent="SpaceBetween" alignItems="Center">
+							<Text text="{dashboard>label}" />
+							<Text text="{dashboard>value}" class="dsNumber" />
+						</HBox>
+						<ProgressIndicator percentValue="{dashboard>percent}" displayValue="{dashboard>value}" showValue="false" />
+					</VBox>
+				</VBox>
+			</VBox>
+			<VBox class="dsPanel">
+				<Title text="Largest increases in table size" level="H3" />
+				<Text visible="{= !${dashboard>/tables/length} }" text="No measurements available" class="dsMuted" />
+				<VBox items="{dashboard>/tables}">
+					<VBox class="dsBar">
+						<HBox justifyContent="SpaceBetween" alignItems="Center">
+							<Text text="{dashboard>label}" />
+							<Text text="{dashboard>value}" class="dsNumber" />
+						</HBox>
+						<ProgressIndicator percentValue="{dashboard>percent}" displayValue="{dashboard>value}" showValue="false" />
+					</VBox>
+				</VBox>
+			</VBox>
+			</VBox>
+		</VBox>
+		<VBox class="dsDetail" visible="{= ${dashboard>/section} === 'infrastructure' }">
+		<Table id="hanaPeaks" growing="true" growingThreshold="25" enableBusyIndicator="true"
+			noDataText="No HANA load samples available"
+			items="{path: '/HostPeaks', events: {dataReceived: '.onPeaksReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="HANA hourly peaks · Last 24 hours" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefreshPeaks" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Host" /></Column>
+				<Column><Text text="HANA server hour" /></Column>
+				<Column hAlign="End"><Text text="Peak CPU" /></Column>
+				<Column hAlign="End"><Text text="Peak RAM (GB)" /></Column>
+				<Column hAlign="End"><Text text="Peak disk used (GB)" /></Column>
+				<Column hAlign="End"><Text text="Disk size (GB)" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<Text text="{HostName}" />
+						<Text text="{SampleHour}:00" />
+						<ObjectNumber number="{CpuPeak}" unit="%" />
+						<ObjectNumber number="{path: 'MemoryPeakBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<ObjectNumber number="{path: 'DiskPeakBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<ObjectNumber number="{path: 'DiskSizeBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		<Table id="volumeIo" growing="true" growingThreshold="25" enableBusyIndicator="true"
+			noDataText="No HANA volume I/O data available"
+			items="{path: '/VolumeIo', events: {dataReceived: '.onIoReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="HANA volume I/O · Since service start" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefreshIo" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Volume" /></Column>
+				<Column><Text text="Type" /></Column>
+				<Column hAlign="End"><Text text="Read (GB)" /></Column>
+				<Column hAlign="End"><Text text="Written (GB)" /></Column>
+				<Column hAlign="End"><Text text="Read (MiB/s)" /></Column>
+				<Column hAlign="End"><Text text="Write (MiB/s)" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<ObjectIdentifier title="{HostName}:{ServicePort} / {VolumeId}" text="{VolumePath}" />
+						<Text text="{VolumeType}" />
+						<ObjectNumber number="{path: 'ReadBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<ObjectNumber number="{path: 'WriteBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<Text text="{parts: [{path: 'ReadBytes', targetType: 'any'}, {path: 'ReadMicros', targetType: 'any'}], formatter: '.formatThroughput'}" />
+						<Text text="{parts: [{path: 'WriteBytes', targetType: 'any'}, {path: 'WriteMicros', targetType: 'any'}], formatter: '.formatThroughput'}" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		</VBox>
+		<VBox class="dsDetail" visible="{= ${dashboard>/section} === 'workload' }">
+		<Table id="abapWorkload" growing="true" growingThreshold="25" enableBusyIndicator="true"
+			noDataText="No collected ABAP hit-list entries for the previous day"
+			items="{path: '/AbapWorkload', events: {dataReceived: '.onWorkloadReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="Slow ABAP steps · Previous SAP system day" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefreshWorkload" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Program" /></Column>
+				<Column><Text text="Transaction" /></Column>
+				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="End time" /></Column>
+				<Column hAlign="End"><Text text="Response" /></Column>
+				<Column hAlign="End"><Text text="CPU" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<Text text="{ProgramName}" />
+						<Text text="{TransactionCode}" />
+						<Text text="{EndDate} {EndTime}" />
+						<ObjectNumber number="{ResponseMillis}" unit="ms" />
+						<ObjectNumber number="{CpuMillis}" unit="ms" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		<Table id="jobs" growing="true" growingThreshold="25"
+			noDataText="No completed background jobs available"
+			items="{path: '/BackgroundJobs', sorter: {path: 'RuntimeSeconds', descending: true},
+				events: {dataRequested: '.onJobsRequested', dataReceived: '.onJobsReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="Background job runtimes" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefresh" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Job" /></Column>
+				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Program" /></Column>
+				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Start date" /></Column>
+				<Column hAlign="End"><Text text="Runtime" /></Column>
+				<Column><Text text="Status" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<ObjectIdentifier title="{JobName}" text="{JobCount}" />
+						<Text text="{ProgramName}" />
+						<Text text="{StartDate}" />
+						<ObjectNumber number="{RuntimeSeconds}" unit="s" />
+						<Text text="{JobStatus}" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		</VBox>
+		<VBox class="dsDetail" visible="{= ${dashboard>/section} === 'data' }">
+		<Table id="hanaTables" growing="true" growingThreshold="25" enableBusyIndicator="true"
+			noDataText="No table footprint data available"
+			items="{path: '/TableFootprints', events: {dataReceived: '.onFootprintsReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="HANA tables by disk usage" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefreshFootprints" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Table" /></Column>
+				<Column hAlign="End"><Text text="Rows" /></Column>
+				<Column hAlign="End"><Text text="RAM (GB)" /></Column>
+				<Column hAlign="End"><Text text="Disk (GB)" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<Text text="{TableName}" />
+						<ObjectNumber number="{RecordCount}" />
+						<ObjectNumber number="{path: 'MemoryBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<ObjectNumber number="{path: 'DiskBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		<Table id="tableGrowth" growing="true" growingThreshold="25" enableBusyIndicator="true"
+			noDataText="No growth in comparable HANA disk snapshots"
+			items="{path: '/TableGrowth', events: {dataReceived: '.onGrowthReceived'}}">
+			<headerToolbar>
+				<OverflowToolbar>
+					<Title text="Fastest-growing HANA tables · 7 and 30 days" />
+					<ToolbarSpacer />
+					<Button icon="sap-icon://refresh" text="Refresh" visible="{= !${appState>/preview} }" press=".onRefreshGrowth" />
+				</OverflowToolbar>
+			</headerToolbar>
+			<columns>
+				<Column><Text text="Table" /></Column>
+				<Column><Text text="Window" /></Column>
+				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Snapshot interval (UTC)" /></Column>
+				<Column hAlign="End"><Text text="Disk growth (GB)" /></Column>
+				<Column hAlign="End"><Text text="Disk after (GB)" /></Column>
+			</columns>
+			<items>
+				<ColumnListItem>
+					<cells>
+						<Text text="{TableName}" />
+						<ObjectNumber number="{PeriodDays}" unit="days" />
+						<Text text="{FromUtc} to {ToUtc}" />
+						<ObjectNumber number="{path: 'GrowthBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+						<ObjectNumber number="{path: 'AfterBytes', targetType: 'any', formatter: '.formatGigabytes'}" />
+					</cells>
+				</ColumnListItem>
+			</items>
+		</Table>
+		</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

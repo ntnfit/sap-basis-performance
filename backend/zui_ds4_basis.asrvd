@@ -1,0 +1,9 @@
+@EndUserText.label: 'DS4 Basis Monitoring'
+define service ZUI_DS4_BASIS {
+  expose ZC_DS4_BASIS_JOB as BackgroundJobs;
+  expose ZC_DS4_BASIS_TABLE as TableFootprints;
+  expose ZC_DS4_BASIS_PEAK as HostPeaks;
+  expose ZC_DS4_BASIS_IO as VolumeIo;
+  expose ZC_DS4_BASIS_ABAP as AbapWorkload;
+  expose ZC_DS4_BASIS_GROWTH as TableGrowth;
+}

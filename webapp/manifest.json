@@ -1,0 +1,108 @@
+{
+	"_version": "2.0.0",
+
+	"sap.app": {
+		"id": "ds4.basis.monitor",
+		"type": "application",
+		"dataSources": {
+			"basisService": {
+				"uri": "/sap/opu/odata4/sap/zui_ds4_basis_v4/srvd/sap/zui_ds4_basis_v4/0001/",
+				"type": "OData",
+				"settings": { "odataVersion": "4.0" }
+			}
+		},
+		"i18n": "i18n/i18n.properties",
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"crossNavigation": {
+			"inbounds": {
+				"DS4Basis-monitor": {
+					"semanticObject": "DS4Basis",
+					"action": "monitor",
+					"title": "{{appTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "ignored"
+					}
+				}
+			}
+		},
+		"applicationVersion": {
+			"version": "${version}"
+		},
+		"sourceTemplate": {
+			"id": "@ui5/mcp-server:ts",
+			"version": "0.3.3"
+		}
+	},
+
+	"sap.ui": {
+		"technology": "UI5",
+		"icons": {},
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+
+	"sap.ui5": {
+		"rootView": {
+			"viewName": "ds4.basis.monitor.view.App",
+			"type": "XML",
+			"id": "app"
+		},
+
+		"dependencies": {
+			"minUI5Version": "1.136.0",
+			"libs": {
+				"sap.ui.core": {},
+				"sap.m": {}
+			}
+		},
+
+		"flexEnabled": false,
+		"resources": { "css": [{ "uri": "css/dashboard.css" }] },
+
+		"handleValidation": true,
+
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "ds4.basis.monitor.i18n.i18n",
+					"async": true
+				}
+			}
+		},
+
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"type": "View",
+				"viewType": "XML",
+				"path": "ds4.basis.monitor.view",
+				"controlId": "app",
+				"controlAggregation": "pages"
+			},
+			"routes": [
+				{
+					"pattern": "",
+					"name": "main",
+					"target": "main"
+				}
+			],
+			"targets": {
+				"main": {
+					"id": "main",
+					"name": "Main"
+				}
+			}
+		}
+	}
+}

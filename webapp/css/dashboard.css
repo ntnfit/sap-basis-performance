@@ -1,0 +1,77 @@
+.dsPage {
+	--ds-ink: var(--sapTextColor, #14233b);
+	--ds-muted: var(--sapContent_LabelColor, #4d6078);
+	--ds-navy: #102742;
+	--ds-hero-light: #b9d6ef;
+	--ds-line: var(--sapGroup_ContentBorderColor, #d7e2ed);
+	--ds-paper: var(--sapGroup_ContentBackground, #ffffff);
+	--ds-canvas: var(--sapBackgroundColor, #eff4f9);
+	--ds-hero-ink: #ffffff;
+	--ds-gap: 1rem;
+	--ds-padding: 1.5rem;
+	--ds-radius: .75rem;
+	background: var(--ds-canvas);
+}
+
+.dsShell {
+	box-sizing: border-box;
+	max-width: 90rem;
+	margin-inline: auto;
+	padding: var(--ds-padding);
+}
+
+.dsHero {
+	padding: clamp(1.25rem, 4vw, 3rem);
+	border-radius: var(--ds-radius);
+	background: var(--ds-navy);
+	gap: .5rem;
+}
+
+.dsHero .dsHeroTitle {
+	color: var(--ds-hero-ink);
+	font-size: clamp(1.65rem, 4vw, 2.85rem);
+	font-weight: 700;
+	white-space: normal;
+}
+
+.dsHero .dsSystem, .dsHero .dsHeroText { color: var(--ds-hero-light); }
+.dsSystem { letter-spacing: .11em; font-size: .75rem; font-weight: 700; }
+.dsTabs { margin-block: var(--ds-gap); }
+.dsSection { margin-block: .5rem var(--ds-gap); }
+.dsShell .sapMMsgStrip { margin-top: var(--ds-gap); }
+
+.dsKpis, .dsCharts {
+	display: grid;
+	gap: var(--ds-gap);
+	margin-block: 0 var(--ds-gap);
+}
+
+.dsKpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dsCharts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dsKpi, .dsPanel {
+	box-sizing: border-box;
+	min-width: 0;
+	background: var(--ds-paper);
+	border: 1px solid var(--ds-line);
+	border-radius: var(--ds-radius);
+	padding: var(--ds-padding);
+	gap: .5rem;
+}
+
+.dsPanel .sapMTitle { white-space: normal; }
+.dsKpi .dsKpiValue { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 700; color: var(--ds-ink); }
+.dsKpiValue, .dsNumber { font-variant-numeric: tabular-nums; }
+.dsShell .dsMuted { color: var(--ds-muted); }
+.dsBar { margin-block: .55rem; }
+.dsBar .sapMPI { margin-block: .35rem; }
+.dsDetail { gap: var(--ds-gap); }
+.dsDetail .sapMList { border-radius: var(--ds-radius); overflow: hidden; }
+
+@media (max-width: 60rem) {
+	.dsKpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 36rem) {
+	.dsPage { --ds-padding: .875rem; --ds-gap: .75rem; }
+	.dsCharts { grid-template-columns: minmax(0, 1fr); }
+}
